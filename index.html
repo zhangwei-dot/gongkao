@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#1a73e8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="考公智能助手">
+    <meta name="description" content="公务员考试AI智能辅导 - 行测申论每日练习">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <title>考公智能助手</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部状态栏 -->
+        <header id="app-header">
+            <h1 id="header-title">考公智能助手</h1>
+            <button id="header-back" class="icon-btn" aria-label="返回">←</button>
+        </header>
+
+        <!-- 主内容区 -->
+        <main id="content">
+            <!-- Tab1: 每日练习 -->
+            <section id="page-home" class="page active">
+                <div class="streak-banner">
+                    <div class="streak-card">
+                        <span class="streak-icon">🔥</span>
+                        <span class="streak-num" id="streak-count">0</span>
+                        <span class="streak-label">连续打卡 (天)</span>
+                    </div>
+                    <div class="streak-card">
+                        <span class="streak-icon">📝</span>
+                        <span class="streak-num" id="today-count">0</span>
+                        <span class="streak-label">今日已做 (题)</span>
+                    </div>
+                    <div class="streak-card">
+                        <span class="streak-icon">✅</span>
+                        <span class="streak-num" id="accuracy-display">-</span>
+                        <span class="streak-label">总正确率</span>
+                    </div>
+                </div>
+
+                <div class="section-title">今日推荐练习</div>
+                <div id="daily-questions" class="question-list"></div>
+                <button id="btn-start-daily" class="btn-primary btn-large">开始今日练习 (10题)</button>
+
+                <div class="section-title">快速入口</div>
+                <div class="quick-actions">
+                    <button class="quick-btn" data-action="random">🎲 随机一题</button>
+                    <button class="quick-btn" data-action="weak">🎯 弱项突击</button>
+                    <button class="quick-btn" data-action="review">📋 错题回顾</button>
+                </div>
+            </section>
+
+            <!-- Tab2: 模块专项 -->
+            <section id="page-practice" class="page">
+                <div class="section-title">选择练习模块</div>
+                <div id="module-list" class="module-list"></div>
+                <button id="btn-module-start" class="btn-primary btn-large" disabled>开始专项练习</button>
+            </section>
+
+            <!-- Tab3: AI对话 -->
+            <section id="page-chat" class="page">
+                <div class="chat-container">
+                    <div id="chat-messages" class="chat-messages"></div>
+                    <div id="quick-prompts" class="quick-prompts">
+                        <button class="prompt-chip" data-prompt="请给我出一道数量关系题">给我出一道数量关系题</button>
+                        <button class="prompt-chip" data-prompt="请给我出一道资料分析题">给我出一道资料分析题</button>
+                        <button class="prompt-chip" data-prompt="请给我出一道图形推理题">给我出一道图形推理题</button>
+                        <button class="prompt-chip" data-prompt="请给我出一道类比推理题">给我出一道类比推理题</button>
+                        <button class="prompt-chip" data-prompt="请讲解行测的答题时间分配策略">行测答题时间分配策略</button>
+                        <button class="prompt-chip" data-prompt="申论大作文的写作框架是什么">申论大作文写作框架</button>
+                    </div>
+                    <div class="chat-input-area">
+                        <textarea id="chat-input" rows="1" placeholder="发送题目或提问..."></textarea>
+                        <button id="btn-send" class="icon-btn send-btn" aria-label="发送">➤</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab4: 我的 -->
+            <section id="page-profile" class="page">
+                <div class="settings-group">
+                    <div class="settings-label">API 设置</div>
+                    <div class="input-group">
+                        <label for="api-key">Anthropic API Key</label>
+                        <div class="input-row">
+                            <input type="password" id="api-key" placeholder="sk-ant-api03-...">
+                            <button id="btn-toggle-key" class="icon-btn" aria-label="显示/隐藏">👁</button>
+                        </div>
+                        <button id="btn-save-key" class="btn-secondary">保存密钥</button>
+                    </div>
+                    <div class="input-group">
+                        <label for="model-select">AI 模型</label>
+                        <select id="model-select">
+                            <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (推荐)</option>
+                            <option value="claude-opus-4-7">Claude Opus 4.7</option>
+                            <option value="claude-haiku-4-5">Claude Haiku 4.5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-label">学习统计</div>
+                    <div class="stats-grid" id="stats-grid">
+                        <div class="stat-item"><span class="stat-val" id="stat-total">0</span><span class="stat-lbl">总做题数</span></div>
+                        <div class="stat-item"><span class="stat-val" id="stat-correct">0</span><span class="stat-lbl">正确数</span></div>
+                        <div class="stat-item"><span class="stat-val" id="stat-rate">-</span><span class="stat-lbl">正确率</span></div>
+                        <div class="stat-item"><span class="stat-val" id="stat-streak">0</span><span class="stat-lbl">连续打卡</span></div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-label">模块正确率</div>
+                    <div id="module-stats" class="module-stats"></div>
+                </div>
+
+                <div class="settings-group">
+                    <button id="btn-clear-chat" class="btn-secondary">清除对话历史</button>
+                    <button id="btn-clear-stats" class="btn-secondary btn-danger">重置学习数据</button>
+                    <button id="btn-export" class="btn-secondary">导出学习数据</button>
+                </div>
+
+                <div class="about-section">
+                    <p class="about-title">考公智能助手 v1.0</p>
+                    <p class="about-desc">基于 Claude AI 驱动的公务员考试智能辅导工具</p>
+                    <p class="about-desc">支持国考/省考行测五大模块 + 申论辅导</p>
+                    <p class="about-desc">PWA离线可用 | API调用需联网</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- 答题浮层 -->
+        <div id="quiz-overlay" class="overlay">
+            <div class="quiz-container">
+                <div class="quiz-header">
+                    <button id="btn-quiz-close" class="icon-btn">✕</button>
+                    <span id="quiz-progress">1/10</span>
+                    <span id="quiz-timer" class="quiz-timer">⏱ 0:00</span>
+                </div>
+                <div class="quiz-body">
+                    <div class="quiz-module-tag" id="quiz-module-tag"></div>
+                    <div class="quiz-question" id="quiz-question"></div>
+                    <div class="quiz-options" id="quiz-options"></div>
+                </div>
+                <div class="quiz-answer" id="quiz-answer" style="display:none;">
+                    <div class="answer-status" id="answer-status"></div>
+                    <div class="answer-analysis" id="answer-analysis"></div>
+                </div>
+                <div class="quiz-footer">
+                    <button id="btn-prev" class="btn-secondary" style="display:none;">上一题</button>
+                    <button id="btn-submit" class="btn-primary">提交答案</button>
+                    <button id="btn-next" class="btn-primary" style="display:none;">下一题</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav id="tab-bar">
+            <button class="tab-btn active" data-tab="home">
+                <span class="tab-icon">🏠</span>
+                <span class="tab-label">每日练习</span>
+            </button>
+            <button class="tab-btn" data-tab="practice">
+                <span class="tab-icon">📚</span>
+                <span class="tab-label">模块专项</span>
+            </button>
+            <button class="tab-btn" data-tab="chat">
+                <span class="tab-icon">💬</span>
+                <span class="tab-label">AI对话</span>
+            </button>
+            <button class="tab-btn" data-tab="profile">
+                <span class="tab-icon">👤</span>
+                <span class="tab-label">我的</span>
+            </button>
+        </nav>
+
+        <!-- Toast提示 -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
